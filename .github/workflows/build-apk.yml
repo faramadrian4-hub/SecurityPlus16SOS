@@ -1,3 +1,4 @@
+
 name: Build SECURITY S.O.S APK
 
 on:
@@ -16,14 +17,9 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Extract Android project
+      - name: Extract Project
         run: |
-          unzip -q SecurityPlus16SOS.zip
-          cp -a SecurityPlus16SOS/app .
-          cp SecurityPlus16SOS/build.gradle .
-          cp SecurityPlus16SOS/settings.gradle .
-          cp SecurityPlus16SOS/gradle.properties .
-          cp -a SecurityPlus16SOS/gradle .
+          unzip -q SecurityPlus16SOS-v1.1.2.zip
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -36,11 +32,20 @@ jobs:
         with:
           gradle-version: 8.7
 
-      - name: Build APK
+      - name: Build Release APK
+        working-directory: SecurityPlus16SOS
+        run: gradle assembleRelease --no-daemon
+
+      - name: Build Debug if Release Fails
+        if: failure()
+        working-directory: SecurityPlus16SOS
         run: gradle assembleDebug --no-daemon
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: SECURITY-PLUS16-SOS-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: SECURITY-SOS-v1.1.2
+          path: |
+            SecurityPlus16SOS/app/build/outputs/apk/release/app-release.apk
+            SecurityPlus16SOS/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
